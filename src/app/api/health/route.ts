@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { connectDB } from "@/lib/db";
+import { connectDB } from "@/shared/lib/db";
 
 // Diagnóstico de configuração. Não mostra valores, só se existem e se o banco responde.
 // Abra /api/health no navegador depois do deploy.

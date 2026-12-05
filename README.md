@@ -63,26 +63,104 @@ Também dá para criar um negócio novo em **/admin/cadastro**.
 | Equipe | `/admin/equipe` | Profissionais, cor na agenda, "atende clientes", serviços que realiza |
 | Clientes | `/admin/clientes` | Busca, histórico, faltas, bloquear/desbloquear, chamar no WhatsApp |
 
-## Estrutura
+## Página do cliente (`/[slug]`)
+
+| Etapa | Rota | O que tem |
+|---|---|---|
+| Início | `/studio-bella` | Dados do negócio; escolha de **1 a 3 serviços** com barra de resumo (duração e preço total) |
+| Profissional | `/studio-bella/profissional?servicos=a,b` | Só quem faz **todos** os serviços, com o próximo horário de cada uma. **Pulada** se só uma faz |
+| Data e horário | `/studio-bella/horario?servicos=a,b&pro=&data=` | Calendário com status do dia + horários livres (manhã/tarde/noite) que cabem a duração total |
+| Confirmar | `/studio-bella/confirmar?servicos=a,b&pro=&data=&hora=` | Resumo, nome e WhatsApp → reserva temporária → código de 6 dígitos |
+| Agendamento | `/studio-bella/agendamento/[id]?c=token` | Confirmação, Google Agenda, falar com o negócio, cancelar |
+
+**Vários serviços no mesmo horário** (regra em `src/domain/booking/selection.ts`):
+- Até 3 serviços, feitos em sequência pela **mesma profissional**. Serviços que nenhuma profissional faz junto ficam desativados na lista ("agende separadamente").
+- Duração e preço somados; o "intervalo após" entra uma vez, no fim (o maior entre os serviços).
+- Conta como **1 agendamento** nos limites por cliente. O agendamento guarda a lista em `items`.
+- O encaixe pelo painel também aceita até 3 serviços.
+- Links antigos `/servico/[id]` redirecionam para o fluxo novo.
+
+**Segurança do agendamento online** (configurável em Admin → Horários → Regras):
+- **Reserva temporária:** ao informar o WhatsApp, o horário fica preso por N minutos (status `hold`) e é liberado sozinho se não confirmar.
+- **Código por WhatsApp/SMS:** 6 dígitos, vale 10 min, até 5 tentativas, reenvio após 60 s. Depois de verificado, o aparelho é lembrado por 30 dias (cookie assinado) e não pede código de novo para aquele número.
+- **Limites por cliente:** agendamentos futuros e por dia. Cliente bloqueado recebe mensagem neutra.
+- **Limite de tentativas** por IP e por telefone (guardado no Mongo, funciona na Vercel).
+- **Captcha invisível** (Cloudflare Turnstile): liga quando as chaves estão no `.env`.
+- **Duas pessoas no mesmo horário:** quem reservou primeiro fica; a outra recebe "esse horário acabou de ser reservado".
+- **Link do agendamento** tem um token secreto; sem ele a página dá 404. Cancelamento pelo link até a antecedência mínima.
+
+**Testando sem provedor de mensagens:** em `npm run dev` o código aparece na própria tela e no terminal. Na Vercel, defina `OTP_DEV_SHOW_CODE=true` enquanto não houver provedor real (desligue antes de abrir para clientes reais).
+
+## Arquitetura (por feature / modular)
 
 ```
 src/
-  app/
-    admin/
-      (painel)/        telas logadas (layout com barra de abas)
-      actions/         Server Actions (mutações)
-      login/ cadastro/
-  components/          UI compartilhada (MUI)
-  lib/
-    availability.ts    motor de horários livres (funções puras, testadas)
-    data.ts            carregamento de dados do painel
-    models.ts          modelos Mongoose
-    messaging.ts       envio de mensagens desacoplado (provedor "console" em dev)
-    session.ts token.ts  login por cookie
-  proxy.ts             protege /admin (no Next 16 o "middleware" se chama "proxy")
-scripts/
-  seed.ts  test-availability.ts
+├── app/                 SÓ ROTAS. Arquivos finos que reexportam telas dos módulos.
+│   ├── (admin)/admin/…      painel do negócio (/admin…)
+│   ├── (booking)/[slug]/…   página pública do negócio (/studio-bella…)
+│   ├── api/health/          diagnóstico de configuração
+│   └── not-found.tsx
+├── modules/             FEATURES. Um módulo nunca importa outro.
+│   ├── admin/
+│   │   ├── screens/         telas por área (agenda, availability, services, team, customers, auth…)
+│   │   ├── components/      componentes do painel (AdminShell, BottomNav, ProSelect, StatusChip)
+│   │   ├── actions/         Server Actions do painel
+│   │   ├── auth/            login, sessão e cookie
+│   │   └── data/            carregamento de dados do painel
+│   └── booking/
+│       ├── screens/         telas do cliente
+│       ├── components/
+│       └── data/            dados públicos do negócio pelo slug
+├── domain/              REGRAS DE NEGÓCIO compartilhadas pelos módulos.
+│   ├── models.ts            modelos Mongoose
+│   ├── types.ts
+│   ├── availability/        motor de horários livres (+ testes) e consultas
+│   ├── business/            slugs reservados, categorias, expediente padrão
+│   └── appointments/        rótulos de status
+├── shared/              GENÉRICO, sem regra de negócio.
+│   ├── components/          ui (PageHeader, ListCard…), form (SubmitButton…), MonthCalendar
+│   ├── utils/               format, dates, form-state
+│   ├── lib/                 db (conexão Mongo), messaging (envio de mensagens)
+│   └── theme/               tema MUI e cores do Figma
+└── proxy.ts             protege /admin (no Next 16 o "middleware" se chama "proxy")
+scripts/seed.ts          dados de demonstração
 ```
+
+### Regras de dependência
+
+`app → modules → domain → shared`
+
+| Camada | Pode importar de |
+|---|---|
+| `app` | `modules`, `domain`, `shared` |
+| `modules/X` | o próprio `X`, `domain`, `shared` — **nunca outro módulo** |
+| `domain` | `domain`, `shared` |
+| `shared` | só `shared` |
+| `scripts` | `domain`, `shared` |
+
+As regras são verificadas pelo ESLint (`eslint-plugin-boundaries`, em `eslint.config.mjs`). Importar no sentido errado vira erro no editor e no `npm run lint`. Todo arquivo dentro de `src/` precisa estar numa dessas camadas.
+
+**Onde colocar algo novo?**
+- Usado por um módulo só → dentro do módulo.
+- Regra de negócio usada pelos dois (horários, limites, status) → `domain/`.
+- Genérico, serviria em qualquer projeto (botão, formatar data) → `shared/`.
+
+### Feedback de carregamento
+
+Toda ação mostra resposta imediata (em `src/shared/components/navigation-feedback.tsx`):
+- **Barra no topo** em qualquer navegação, inclusive as que só mudam a URL (data, mês, filtro). O `loading.tsx` do Next não cobre esse caso.
+- **Item tocado** (dia, horário, seta do mês, profissional, "Continuar") mostra um spinner (`LinkPendingOverlay` / `LinkPendingSwap`, via `useLinkStatus`).
+- **Área que vai mudar** fica esmaecida com aviso (`<PendingRegion label="Carregando horários…">`).
+- **Troca de tela:** `loading.tsx` com `PageSkeleton`. Não use `loading.tsx` em telas cujos filtros ficam na URL (agenda, horários), porque ele apagaria a tela inteira a cada toque.
+- **Botões de formulário:** `SubmitButton` e `InlineSubmitButton` mostram spinner enquanto a ação roda.
+- Navegação por código (`router.push`) deve chamar `start()` de `useNavigationPending()` antes.
+
+### Convenções
+
+- Pastas, arquivos e código em **inglês**; URLs e textos da interface em **português**.
+- Uma rota em `app/` só reexporta a tela: `export { default } from "@/modules/admin/screens/agenda/AgendaScreen";`
+- Imports sempre pelo alias `@/` entre pastas diferentes.
+- Página pública na raiz (`/[slug]`): endereços reservados ficam em `src/domain/business/reserved-slugs.ts` e são bloqueados no cadastro.
 
 ## Decisões importantes
 
@@ -93,6 +171,5 @@ scripts/
 
 ## Próximos passos
 
-- Fluxo do cliente (`/[slug]`): serviços → profissional → calendário → horários → telefone + código → confirmação.
 - Provedor real de mensagens (WhatsApp/SMS) em `src/lib/messaging.ts`.
 - Deploy na Vercel: importar o repositório, **Root Directory = `frontend`**, configurar `MONGODB_URI`, `MONGODB_DB`, `AUTH_SECRET` e `MESSAGING_PROVIDER`.

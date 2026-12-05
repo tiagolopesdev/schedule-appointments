@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "test": "tsx scripts/test-availability.ts"
+    "test": "tsx src/domain/availability/engine.test.ts && tsx src/domain/booking/limits.test.ts && tsx src/domain/booking/selection.test.ts"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -35,6 +35,8 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-boundaries": "^7.4.5",
     "tsx": "^4.23.15",
     "typescript": "^5"
   }

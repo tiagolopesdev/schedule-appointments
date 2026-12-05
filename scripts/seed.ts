@@ -10,10 +10,10 @@
  */
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
-import { connectDB } from "../src/lib/db";
-import { Appointment, Business, Customer, DayOverride, Professional, Service, User } from "../src/lib/models";
-import { defaultWeekly } from "../src/lib/defaults";
-import { addDays, todayISO, toMin } from "../src/lib/dates";
+import { connectDB } from "@/shared/lib/db";
+import { Appointment, Business, Customer, DayOverride, Professional, Service, User } from "@/domain/models";
+import { defaultWeekly } from "@/domain/business/defaults";
+import { addDays, todayISO, toMin } from "@/shared/utils/dates";
 
 const PASSWORD = "senha12345";
 
@@ -95,7 +95,8 @@ async function addAppointments(ctx: Awaited<ReturnType<typeof createBusiness>>) 
         const customer = ctx.customers[Math.floor(rnd() * ctx.customers.length)];
         await Appointment.create({
           businessId: ctx.business._id, professionalId: pro._id, serviceId: s._id, customerId: customer._id,
-          serviceName: s.name, date, start: t, end, bufferMin: s.bufferMin ?? 0, priceCents: s.priceCents,
+          serviceName: s.name, items: [{ serviceId: s._id, name: s.name, durationMin: s.durationMin, priceCents: s.priceCents }],
+          date, start: t, end, bufferMin: s.bufferMin ?? 0, priceCents: s.priceCents,
           status, source: rnd() < 0.7 ? "online" : "admin",
         });
         if (status === "no_show") await Customer.updateOne({ _id: customer._id }, { $inc: { noShows: 1 } });

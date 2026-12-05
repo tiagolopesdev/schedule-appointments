@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { verifySession } from "@/lib/token";
+import { verifySession } from "@/modules/admin/auth/token";
 
 const PUBLIC_ADMIN = ["/admin/login", "/admin/cadastro"];
 
