@@ -4,7 +4,7 @@
 
 export const RESERVED_SLUGS = new Set([
   // rotas atuais
-  "admin", "api",
+  "admin", "api", "offline", "offline.html", "icons", "sw.js", "admin.webmanifest",
   // conta e autenticação
   "login", "entrar", "sair", "logout", "cadastro", "cadastrar", "registro", "conta", "minha-conta", "perfil", "senha",
   // plataforma / institucional

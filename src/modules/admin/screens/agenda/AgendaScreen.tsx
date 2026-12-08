@@ -15,6 +15,7 @@ import type { CustomerT } from "@/domain/types";
 import type { DayStatus } from "@/domain/availability/engine";
 import { logoutAction } from "@/modules/admin/auth/actions";
 import { PendingRegion } from "@/shared/components/navigation-feedback";
+import { InstallPrompt } from "@/shared/components/pwa";
 
 type SP = Promise<{ mes?: string; dia?: string; pro?: string }>;
 
@@ -95,6 +96,12 @@ export default async function AgendaPage({ searchParams }: { searchParams: SP })
             <Typography sx={{ fontSize: 20, fontWeight: 700 }}>{occupancy}%</Typography>
           </Paper>
         </Stack>
+
+        <InstallPrompt
+          id="admin"
+          title="Instale o painel no celular"
+          description="Abra a agenda direto da tela inicial, como um aplicativo."
+        />
 
         <NextLink href={`/${business.slug}`} target="_blank">
           <Paper variant="outlined" sx={{ px: 2, py: 1.25, display: "flex", alignItems: "center", gap: 1.5 }}>

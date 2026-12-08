@@ -4,6 +4,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { CssBaseline, ThemeProvider, createTheme } from "@mui/material";
 import { C } from "@/shared/theme/colors";
 import { NavigationFeedbackProvider } from "@/shared/components/navigation-feedback";
+import { ServiceWorkerRegister } from "@/shared/components/pwa";
 
 const theme = createTheme({
   palette: {
@@ -54,6 +55,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <AppRouterCacheProvider>
       <ThemeProvider theme={theme}>
         <CssBaseline />
+        <ServiceWorkerRegister />
         <NavigationFeedbackProvider>{children}</NavigationFeedbackProvider>
       </ThemeProvider>
     </AppRouterCacheProvider>

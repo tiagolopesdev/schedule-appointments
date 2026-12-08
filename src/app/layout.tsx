@@ -6,6 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Agendamento de Atendimentos",
   description: "Agenda online para barbearias, estética e salões.",
+  icons: { icon: [{ url: "/icons/favicon-64.png", type: "image/png", sizes: "64x64" }] },
 };
 
 export const viewport: Viewport = {

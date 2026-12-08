@@ -18,6 +18,7 @@ import { googleCalendarUrl } from "@/domain/booking/calendar";
 import type { AppointmentT } from "@/domain/types";
 import { getPublicBusiness } from "@/modules/booking/data/business";
 import CancelBooking from "./CancelBooking";
+import { InstallPrompt } from "@/shared/components/pwa";
 
 type Props = { params: Promise<{ slug: string; id: string }>; searchParams: Promise<{ c?: string }> };
 
@@ -102,6 +103,13 @@ export default async function AppointmentScreen({ params, searchParams }: Props)
           <a href={whatsappLink(business.phone)} target="_blank" rel="noreferrer">
             <Button variant="outlined" fullWidth sx={{ height: 48 }}>Falar com {business.name}</Button>
           </a>
+        )}
+        {a.status === "confirmed" && (
+          <InstallPrompt
+            id={`booking-${business.slug}`}
+            title={`Instale o app de ${business.name}`}
+            description="Na próxima vez, é só tocar no ícone para agendar."
+          />
         )}
         {cancellable && <CancelBooking slug={slug} id={a._id} token={c} />}
         {a.status === "confirmed" && !cancellable && (

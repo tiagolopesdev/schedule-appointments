@@ -145,6 +145,21 @@ As regras são verificadas pelo ESLint (`eslint-plugin-boundaries`, em `eslint.c
 - Regra de negócio usada pelos dois (horários, limites, status) → `domain/`.
 - Genérico, serviria em qualquer projeto (botão, formatar data) → `shared/`.
 
+### PWA (aplicativo instalável)
+
+Dois apps instaláveis, cada um com seu manifest:
+
+| App | Manifest | Abre em | Ícone |
+|---|---|---|---|
+| **Painel** (dona/dono) | `/admin.webmanifest` | `/admin` | `public/icons/` (calendário) |
+| **Cada negócio** (clientes) | `/[slug]/manifest.webmanifest` | `/[slug]` | gerado: inicial do nome (`/[slug]/icone/192`) |
+
+- **Service worker** (`public/sw.js`, registrado só em produção): guarda JS/CSS/ícones para abrir rápido. **Não guarda páginas nem dados** (agenda, horários, clientes); sem internet mostra `public/offline.html`. Ao mudar o `sw.js`, suba a constante `VERSION`.
+- **Convite para instalar** (`InstallPrompt` em `src/shared/components/pwa.tsx`): botão no Android/Chrome/Edge e instruções no iPhone (Safari não tem botão). Aparece na página do negócio, na confirmação do agendamento e na Agenda do painel; some por 30 dias ao fechar.
+- **iPhone:** ícone e nome vêm de `apple-touch-icon` e `appleWebApp` nos layouts.
+- **Testar:** `npm run build && npm start`, abrir no Chrome → DevTools → Application (Manifest / Service workers / Offline). Instalação exige HTTPS (ou localhost).
+- O ícone dos negócios usa a fonte `assets/fonts/Inter-Bold.otf` (licença OFL em `assets/fonts/Inter-LICENSE.txt`).
+
 ### Feedback de carregamento
 
 Toda ação mostra resposta imediata (em `src/shared/components/navigation-feedback.tsx`):

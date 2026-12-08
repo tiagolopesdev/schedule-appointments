@@ -7,6 +7,7 @@ import { C } from "@/shared/theme/colors";
 import { MAX_SERVICES_PER_BOOKING } from "@/domain/booking/selection";
 import { getPublicBusiness } from "@/modules/booking/data/business";
 import ServicePicker from "@/modules/booking/components/ServicePicker";
+import { InstallPrompt } from "@/shared/components/pwa";
 
 // Tela inicial pública do negócio (app.com/[slug]): escolha de 1 a 3 serviços.
 export default async function BookingHomeScreen({ params }: { params: Promise<{ slug: string }> }) {
@@ -39,6 +40,11 @@ export default async function BookingHomeScreen({ params }: { params: Promise<{ 
           <Suspense>
             <ServicePicker slug={slug} services={services} />
           </Suspense>
+          <InstallPrompt
+            id={`booking-${business.slug}`}
+            title={`Instale o app de ${business.name}`}
+            description="Fica na tela inicial do celular: agende de novo em poucos toques."
+          />
         </Content>
       </Box>
     </>

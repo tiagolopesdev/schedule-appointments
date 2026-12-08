@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2F5D50" />
+    <meta name="robots" content="noindex" />
+    <title>Sem conexão</title>
+    <!--
+      Página guardada pelo service worker (public/sw.js) e exibida quando não há internet.
+      Precisa ser autossuficiente: nada de JS/CSS externo, porque offline eles podem não estar disponíveis.
+    -->
+    <style>
+      html, body { margin: 0; height: 100%; }
+      body {
+        background: #FAF8F5; color: #1C1B1F;
+        font-family: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+      }
+      main { max-width: 360px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+      .icon { width: 80px; height: 80px; border-radius: 50%; background: #E3EEEA; color: #2F5D50; display: grid; place-items: center; }
+      h1 { font-size: 22px; font-weight: 700; margin: 4px 0 0; }
+      p { font-size: 14px; line-height: 1.5; color: #6B6870; margin: 0; }
+      button {
+        margin-top: 8px; border: 0; border-radius: 14px; padding: 14px 24px;
+        background: #2F5D50; color: #fff; font: inherit; font-weight: 600; font-size: 16px; cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="icon" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 2l20 20" /><path d="M8.5 16.5a5 5 0 0 1 7 0" /><path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+          <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" /><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+          <path d="M5 13a10 10 0 0 1 5.24-2.76" /><path d="M12 20h.01" />
+        </svg>
+      </div>
+      <h1>Você está sem internet</h1>
+      <p>A agenda e os horários precisam de conexão para mostrar informações atualizadas. Confira sua internet e tente de novo.</p>
+      <button type="button" onclick="location.reload()">Tentar novamente</button>
+    </main>
+  </body>
+</html>
